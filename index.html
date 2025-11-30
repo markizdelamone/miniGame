@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GameVerse - Ultimate</title>
+    <link rel="stylesheet" href="styles/style.css">
+    <style>
+    </style>
+  </head>
+  <body>
+    <!-- COMBO DISPLAY -->
+    <div id="combo-display"></div>
+
+    <!-- BET HISTORY -->
+    <div class="bet-history" id="bet-history">
+      <h3>📊 История ставок</h3>
+      <div id="bet-history-list"></div>
+    </div>
+
+    <!-- FLOATING SOUND BTN -->
+    <button class="sound-fab" id="sound-fab" onclick="app.toggleSound()">
+      🔊
+    </button>
+
+    <!-- FLOATING MUSIC BTN -->
+    <button class="music-fab" id="music-fab" onclick="app.toggleMusic()">
+      🎵
+    </button>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <div class="logo" onclick="app.showLobby()">GAMEVERSE</div>
+      <div class="nav-right">
+        <div class="profile-widget" onclick="app.openProfile()">
+          <div class="avatar" id="ui-avatar" style="background: var(--profile-color, #6c5ce7);">👾</div>
+          <div class="xp-container">
+            <div class="level-badge" style="font-size: 1rem; color: var(--warning);">💰 Points: <span id="ui-points">0</span></div>
+          </div>
+        </div>
+        <button class="btn btn-outline" onclick="app.showShop()">
+          Магазин
+        </button>
+        <button
+          class="btn btn-primary"
+          id="lobby-btn"
+          style="display: none"
+          onclick="app.showLobby()"
+        >
+          Меню
+        </button>
+      </div>
+    </nav>
+
+    <!-- LOBBY -->
+    <section id="lobby" class="view-section active">
+      <div class="hero">
+        <h1>GameVerse</h1>
+        <p>Ultimate Edition</p>
+      </div>
+      <div class="games-grid" id="games-grid"></div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="shop" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+        <h2>Магазин</h2>
+          <div class="game-stat">
+            Баланс: <span id="shop-balance">0</span> Points
+      </div>
+    </div>
+        <div class="shop-items" id="shop-items"></div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENT POPUP -->
+    <div class="achievement-popup" id="achievement-popup">
+      <div class="ach-icon">🏆</div>
+      <div class="ach-text">
+        <h4 style="color: var(--warning); margin-bottom: 5px">Достижение!</h4>
+        <p id="ach-desc" style="color: #ddd">Описание...</p>
+          </div>
+        </div>
+
+    <!-- === GAME SECTIONS === -->
+
+    <!-- 1. SNAKE -->
+    <section id="game-snake" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Змейка</h2>
+          <div class="game-stat">🍎 <span id="snake-score">0</span></div>
+          </div>
+        <canvas id="snake-canvas" width="400" height="400"></canvas>
+        <div style="margin-top: 20px; color: #777">
+          Управление: Стрелки / WASD
+          </div>
+          <button
+          class="btn btn-primary"
+          style="margin-top: 20px; width: 200px"
+          onclick="snakeGame.start()"
+          >
+            Играть
+          </button>
+      </div>
+    </section>
+
+    <!-- 2. SIMON SAYS -->
+    <section id="game-simon" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Саймон</h2>
+          <div class="game-stat">LVL: <span id="simon-level">0</span></div>
+        </div>
+        <div class="btn-group">
+          <button
+            class="btn btn-outline active"
+            onclick="simonGame.setDiff('easy', this)"
+          >
+            Легко
+            </button>
+          <button
+            class="btn btn-outline"
+            onclick="simonGame.setDiff('medium', this)"
+          >
+            Средне
+          </button>
+          <button
+            class="btn btn-outline"
+            onclick="simonGame.setDiff('hard', this)"
+          >
+            Быстро
+          </button>
+        </div>
+        <div class="simon-grid">
+          <div
+            class="simon-btn simon-red"
+            data-color="0"
+            onclick="simonGame.handleInput(0)"
+          ></div>
+          <div
+            class="simon-btn simon-blue"
+            data-color="1"
+            onclick="simonGame.handleInput(1)"
+          ></div>
+          <div
+            class="simon-btn simon-green"
+            data-color="2"
+            onclick="simonGame.handleInput(2)"
+          ></div>
+          <div
+            class="simon-btn simon-yellow"
+            data-color="3"
+            onclick="simonGame.handleInput(3)"
+          ></div>
+        </div>
+        <p
+          id="simon-status"
+            style="
+            height: 25px;
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 15px;
+          "
+        >
+          Нажми старт
+        </p>
+        <button class="btn btn-primary" onclick="simonGame.start()">
+          Старт
+            </button>
+      </div>
+    </section>
+
+    <!-- 3. MEMORY -->
+    <section id="game-memory" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Память</h2>
+          <div class="game-stat">Ходы: <span id="mem-moves">0</span></div>
+        </div>
+        <div class="memory-grid" id="mem-grid"></div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 30px; width: 200px"
+          onclick="memoryGame.init()"
+        >
+          Заново
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. CPS TEST -->
+    <section id="game-cps" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>CPS Тест</h2>
+          <div class="digital-timer" id="cps-timer">10.0</div>
+        </div>
+        <div class="clicker-area" id="cps-area" onmousedown="cpsGame.click()">
+          КЛИКАЙ!
+        </div>
+        <div class="game-stat" style="font-size: 2rem">
+          Кликов: <span id="cps-score">0</span>
+        </div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 30px"
+          onclick="cpsGame.reset()"
+        >
+          Сброс
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. TYPING (UPDATED) -->
+    <section id="game-typing" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Спидтайпинг</h2>
+          <div class="digital-timer" id="type-timer">30</div>
+        </div>
+
+        <div class="btn-group">
+          <button
+            class="btn btn-outline active"
+            onclick="typingGame.setLang('ru', this)"
+          >
+            RU
+          </button>
+          <button
+            class="btn btn-outline"
+            onclick="typingGame.setLang('en', this)"
+          >
+            EN
+          </button>
+        </div>
+        <div class="btn-group">
+          <button
+            class="btn btn-outline active"
+            onclick="typingGame.setMode('words', this)"
+          >
+            Слова
+          </button>
+          <button
+            class="btn btn-outline"
+            onclick="typingGame.setMode('sentences', this)"
+          >
+            Предложения
+          </button>
+          <button
+            class="btn btn-outline"
+            id="btn-punct"
+            onclick="typingGame.togglePunctuation(this)"
+          >
+            Без знаков
+          </button>
+        </div>
+
+        <div class="typing-wrapper">
+          <div class="typing-box" id="type-display"></div>
+        </div>
+        <input
+          type="text"
+          id="typing-input"
+          placeholder="Начинай печатать..."
+          autocomplete="off"
+        />
+
+        <div style="margin-top: 20px" class="game-stat">
+          WPM: <span id="type-wpm" style="color: var(--success)">0</span>
+        </div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 20px"
+          onclick="typingGame.init()"
+        >
+          Заново
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. AIM TRAINER (UPDATED) -->
+    <section id="game-aim" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Аим Тренер</h2>
+          <div class="digital-timer" id="aim-timer">30</div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-outline" onclick="aimGame.setTime(15, this)">
+            15 сек
+          </button>
+          <button
+            class="btn btn-outline active"
+            onclick="aimGame.setTime(30, this)"
+          >
+            30 сек
+          </button>
+          <button class="btn btn-outline" onclick="aimGame.setTime(60, this)">
+            1 мин
+          </button>
+        </div>
+
+        <div class="aim-layout">
+        <div
+          class="aim-field"
+          id="aim-field"
+          onmousedown="return false"
+        ></div>
+          <div class="aim-records">
+            <h3>Рекорды</h3>
+            <div class="rec-item">
+              <div class="rec-label">15 сек</div>
+              <div class="rec-val" id="rec-15">0</div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-label">30 сек</div>
+              <div class="rec-val" id="rec-30">0</div>
+            </div>
+            <div class="rec-item">
+              <div class="rec-label">1 мин</div>
+              <div class="rec-val" id="rec-60">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="game-stat" style="margin-top: 10px">
+          Счет: <span id="aim-score">0</span>
+        </div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 20px; width: 200px"
+          id="aim-btn"
+          onclick="aimGame.start()"
+        >
+          Старт
+        </button>
+      </div>
+    </section>
+
+    <!-- 7. TIC TAC TOE (UPDATED VISUALS + AI) -->
+    <section id="game-ttt" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>X vs O</h2>
+          <div class="game-stat" id="ttt-status">Твой ход</div>
+        </div>
+        <div class="ttt-grid" id="ttt-grid"></div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 30px"
+          onclick="tttGame.init()"
+        >
+          Сброс
+        </button>
+      </div>
+    </section>
+
+    <!-- 8. REACTION -->
+    <section id="game-reaction" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Реакция</h2>
+          <div class="game-stat"><span id="react-res">--</span></div>
+        </div>
+        <div
+          class="clicker-area"
+          id="react-area"
+          style="background: #2d3436; box-shadow: none"
+          onmousedown="reactionGame.click()"
+        >
+          <span id="react-msg">Нажми Старт</span>
+        </div>
+        <button
+          class="btn btn-primary"
+          style="margin-top: 20px; width: 200px"
+          onclick="reactionGame.start()"
+        >
+          Старт
+        </button>
+      </div>
+    </section>
+
+    <!-- 9. BOMB GAME -->
+    <section id="game-bomb" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Бомбочка</h2>
+          <div class="game-stat">
+            Коэффициент: <span id="bomb-multiplier">1.2x</span>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button
+            class="btn btn-outline active"
+            onclick="bombGame.setSize(3, this)"
+          >
+            3x3
+          </button>
+          <button class="btn btn-outline" onclick="bombGame.setSize(5, this)">
+            5x5
+          </button>
+          <button class="btn btn-outline" onclick="bombGame.setSize(7, this)">
+            7x7
+          </button>
+          <button class="btn btn-outline" onclick="bombGame.setSize(9, this)">
+            9x9
+          </button>
+        </div>
+
+        <div class="bet-panel">
+          <div>Ставка Points: <span class="bet-amount" id="bomb-bet">10</span></div>
+          <div class="bet-controls">
+            <button class="btn btn-outline" onclick="bombGame.changeBet(-10)">
+              -10
+            </button>
+            <button class="btn btn-outline" onclick="bombGame.changeBet(-5)">
+              -5
+            </button>
+            <button class="btn btn-outline" onclick="bombGame.changeBet(5)">
+              +5
+            </button>
+            <button class="btn btn-outline" onclick="bombGame.changeBet(10)">
+              +10
+            </button>
+          </div>
+          <div>
+            Выигрыш: <span class="multiplier" id="bomb-win-amount">12</span> Points
+          </div>
+        </div>
+
+        <div class="bomb-grid" id="bomb-grid"></div>
+        <p id="bomb-status" style="margin: 15px 0; min-height: 25px"></p>
+        <button class="btn btn-primary" id="bomb-start-btn" onclick="bombGame.start()">
+          Начать игру
+        </button>
+        <button class="btn btn-warning" id="bomb-cashout-btn" onclick="bombGame.cashout()" style="display: none; margin-left: 10px;">
+          💰 Забрать
+        </button>
+      </div>
+    </section>
+
+
+
+    <!-- 12. FLAPPY BIRD -->
+    <section id="game-flappy" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>🐦 Flappy Bird</h2>
+          <div class="game-stat">Счёт: <span id="flappy-score">0</span></div>
+        </div>
+        <canvas id="flappy-canvas" width="400" height="600" style="max-width: 100%; height: auto;"></canvas>
+        <div style="margin-top: 20px; color: #777">
+          Нажмите пробел или кликните, чтобы взлететь
+        </div>
+        <button class="btn btn-primary" id="flappy-start-btn" onclick="flappyGame.start()" style="margin-top: 20px;">
+          Играть
+        </button>
+        <p id="flappy-status" style="margin: 15px 0; min-height: 25px"></p>
+      </div>
+    </section>
+
+    <!-- 13. COIN FLIP -->
+    <section id="game-coin" class="view-section">
+      <div class="game-container">
+        <div class="game-header">
+          <h2>Орёл или Решка</h2>
+          <div class="game-stat">
+            Коэффициент: <span id="coin-multiplier">2x</span>
+          </div>
+        </div>
+
+        <div class="bet-panel">
+          <div>Ставка Points: <span class="bet-amount" id="coin-bet">10</span></div>
+          <div class="bet-controls">
+            <button class="btn btn-outline" onclick="coinGame.changeBet(-10)">
+              -10
+            </button>
+            <button class="btn btn-outline" onclick="coinGame.changeBet(-5)">
+              -5
+            </button>
+            <button class="btn btn-outline" onclick="coinGame.changeBet(5)">
+              +5
+            </button>
+            <button class="btn btn-outline" onclick="coinGame.changeBet(10)">
+              +10
+            </button>
+          </div>
+          <div>
+            Выигрыш: <span class="multiplier" id="coin-win-amount">20</span> Points
+          </div>
+        </div>
+
+        <div class="coin-container">
+          <div class="coin" id="coin">
+            <div class="coin-face">Орёл</div>
+            <div class="coin-face coin-back">Решка</div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button
+            class="btn btn-outline"
+            onclick="coinGame.chooseSide('heads')"
+          >
+            Орёл
+          </button>
+          <button
+            class="btn btn-outline"
+            onclick="coinGame.chooseSide('tails')"
+          >
+            Решка
+          </button>
+        </div>
+
+        <p id="coin-status" style="margin: 15px 0; min-height: 25px">
+          Сделайте ставку
+        </p>
+        <button class="btn btn-primary" onclick="coinGame.flip()">
+          Подбросить монету
+        </button>
+      </div>
+    </section>
+
+    <script>
+      /* --- UTILS --- */
+      const audio = {
+        ctx: new (window.AudioContext || window.webkitAudioContext)(),
+        enabled: true,
+        musicEnabled: false,
+        currentMusic: null,
+        play(freq, type, duration, vol = 0.1) {
+          if (!this.enabled || !this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(
+              0.01,
+            this.ctx.currentTime + duration
+          );
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + duration);
+        },
+        win() {
+          this.play(600, "sine", 0.1);
+          setTimeout(() => this.play(800, "sine", 0.4), 100);
+        },
+        lose() {
+          this.play(300, "sawtooth", 0.3);
+          setTimeout(() => this.play(200, "sawtooth", 0.4), 200);
+        },
+        click() {
+          this.play(800, "triangle", 0.05);
+        },
+        pop() {
+          this.play(500, "sine", 0.1);
+        },
+        playSFX(type) {
+          if (type === "win") this.win();
+          else if (type === "lose") this.lose();
+        },
+        beep(freq) {
+          this.play(freq, "sine", 0.15, 0.2);
+        },
+        explosion() {
+          this.play(100, "sawtooth", 0.5, 0.3);
+          setTimeout(() => this.play(80, "sawtooth", 0.3), 100);
+        },
+      };
+
+      /* --- APP CORE --- */
+      const app = {
+        data: {
+          points: 0,
+          avatar: "👾",
+          profileColor: "#6c5ce7",
+          sound: true,
+          music: false,
+          highscores: {},
+          aimRecords: { 15: 0, 30: 0, 60: 0 },
+          ownedSkins: ["default"],
+          currentSound: "default",
+        },
+        init() {
+          this.loadData();
+          this.renderLobby();
+          this.updateUI();
+          this.renderShop();
+          document.body.addEventListener(
+            "click",
+            () => {
+            if (audio.ctx.state === "suspended") audio.ctx.resume();
+            },
+            { once: true }
+          );
+        },
+        loadData() {
+          const saved = localStorage.getItem("gv_save_v4");
+          if (saved) this.data = { ...this.data, ...JSON.parse(saved) };
+          if (!this.data.aimRecords)
+            this.data.aimRecords = { 15: 0, 30: 0, 60: 0 };
+          if (!this.data.ownedSkins) this.data.ownedSkins = ["default"];
+          if (!this.data.currentSound) this.data.currentSound = "default";
+          if (this.data.points === undefined) {
+            this.data.points = 0;
+          }
+          if (!this.data.profileColor) this.data.profileColor = "#6c5ce7";
+          audio.enabled = this.data.sound;
+          audio.musicEnabled = this.data.music;
+          this.updateSoundBtn();
+          this.updateMusicBtn();
+        },
+        saveData() {
+          localStorage.setItem("gv_save_v4", JSON.stringify(this.data));
+          this.updateUI();
+        },
+        resetData() {
+          if (confirm("Стереть весь прогресс?")) {
+            localStorage.removeItem("gv_save_v4");
+            location.reload();
+          }
+        },
+        toggleSound() {
+          this.data.sound = !this.data.sound;
+          audio.enabled = this.data.sound;
+          this.updateSoundBtn();
+          this.saveData();
+        },
+        toggleMusic() {
+          this.data.music = !this.data.music;
+          audio.musicEnabled = this.data.music;
+          this.updateMusicBtn();
+          this.saveData();
+
+          if (this.data.music) {
+            // Здесь можно добавить воспроизведение музыки
+            this.notify("Музыка включена");
+          } else {
+            this.notify("Музыка выключена");
+          }
+        },
+        updateSoundBtn() {
+          const fab = document.getElementById("sound-fab");
+          fab.className = this.data.sound ? "sound-fab active" : "sound-fab";
+          fab.innerText = this.data.sound ? "🔊" : "🔇";
+        },
+        updateMusicBtn() {
+          const fab = document.getElementById("music-fab");
+          fab.className = this.data.music ? "music-fab active" : "music-fab";
+        },
+        updateUI() {
+          if (document.getElementById("ui-points")) {
+            document.getElementById("ui-points").innerText = Math.floor(this.data.points || 0);
+          }
+          document.getElementById("shop-balance").innerText = Math.floor(this.data.points || 0);
+          if (document.getElementById("ui-avatar")) {
+            document.getElementById("ui-avatar").style.background = this.data.profileColor || "#6c5ce7";
+          }
+          // Update Aim Records
+          if (document.getElementById("rec-15")) {
+            document.getElementById("rec-15").innerText = this.data.aimRecords[15];
+          }
+          if (document.getElementById("rec-30")) {
+            document.getElementById("rec-30").innerText = this.data.aimRecords[30];
+          }
+          if (document.getElementById("rec-60")) {
+            document.getElementById("rec-60").innerText = this.data.aimRecords[60];
+          }
+        },
+        gainPoints(amount) {
+          this.data.points = (this.data.points || 0) + amount;
+          this.saveData();
+        },
+        losePoints(amount) {
+          this.data.points = Math.max(0, (this.data.points || 0) - amount);
+          this.saveData();
+        },
+        spendPoints(amount) {
+          if ((this.data.points || 0) >= amount) {
+            this.data.points -= amount;
+            this.saveData();
+            return true;
+          }
+          return false;
+        },
+        setBet(game, val) {
+          const inputPoints = document.getElementById(`${game}-bet-points`);
+          if (inputPoints) {
+            if (val === "half") {
+              inputPoints.value = Math.floor(parseInt(inputPoints.value) / 2);
+            } else if (val === "all") {
+              inputPoints.value = Math.floor(this.data.points || 0);
+            }
+            if (parseInt(inputPoints.value) < 1) inputPoints.value = 1;
+          }
+        },
+        setScore(gameId, score, higherIsBetter = true) {
+          const cur =
+            this.data.highscores[gameId] || (higherIsBetter ? 0 : 99999);
+          const isRec = higherIsBetter ? score > cur : score < cur;
+          if (isRec) {
+            this.data.highscores[gameId] = score;
+            this.notify(`Новый рекорд: ${score}!`);
+          }
+          this.gainPoints(higherIsBetter ? Math.floor(score / 2) : 20);
+          this.saveData();
+        },
+        setAimRecord(time, score) {
+          if (score > this.data.aimRecords[time]) {
+            this.data.aimRecords[time] = score;
+            this.notify(`Новый рекорд (${time}с): ${score}!`);
+          }
+          this.gainPoints(score);
+          this.saveData();
+        },
+        notify(text) {
+          const el = document.getElementById("achievement-popup");
+          document.getElementById("ach-desc").innerText = text;
+          el.classList.add("show");
+          setTimeout(() => el.classList.remove("show"), 3000);
+        },
+        openProfile() {
+          document.getElementById("profile-modal").style.display = "flex";
+          this.renderProfile();
+        },
+        renderProfile() {
+          const colors = [
+            "#6c5ce7", "#a29bfe", "#00b894", "#00cec9", 
+            "#ff7675", "#fdcb6e", "#fd79a8", "#55efc4",
+            "#74b9ff", "#0984e3", "#e84393", "#a29bfe",
+            "#ff6b6b", "#4ecdc4", "#ffe66d", "#95e1d3"
+          ];
+          const colorGrid = document.getElementById("profile-colors");
+          if (colorGrid) {
+            colorGrid.innerHTML = colors.map(c => `
+              <div class="color-option ${this.data.profileColor === c ? 'active' : ''}" 
+                   style="background: ${c};" 
+                   onclick="app.setProfileColor('${c}')"></div>
+            `).join("");
+          }
+          if (document.getElementById("profile-avatar-large")) {
+            document.getElementById("profile-avatar-large").style.background = this.data.profileColor || "#6c5ce7";
+          }
+          if (document.getElementById("profile-points")) {
+            document.getElementById("profile-points").innerText = Math.floor(this.data.points || 0);
+          }
+        },
+        setProfileColor(color) {
+          this.data.profileColor = color;
+          document.getElementById("ui-avatar").style.background = color;
+          document.querySelectorAll(".color-option").forEach(el => {
+            el.classList.toggle("active", el.style.background === color);
+          });
+          this.saveData();
+        },
+        showShop() {
+          document
+            .querySelectorAll(".view-section")
+            .forEach((e) => e.classList.remove("active"));
+          document.getElementById("shop").classList.add("active");
+          document.getElementById("lobby-btn").style.display = "block";
+          this.renderShop();
+        },
+        renderShop() {
+          const shopItems = [
+            { id: "sound1", name: "Космические звуки", price: 100, icon: "🚀" },
+            { id: "sound2", name: "Ретро звуки", price: 150, icon: "🎮" },
+            { id: "sound3", name: "Оркестровые звуки", price: 200, icon: "🎵" },
+            { id: "skin1", name: "Золотой аватар", price: 300, icon: "⭐" },
+            { id: "skin2", name: "Неоновый аватар", price: 250, icon: "💎" },
+          ];
+
+          const container = document.getElementById("shop-items");
+          container.innerHTML = shopItems
+            .map((item) => {
+              const owned = this.data.ownedSkins.includes(item.id);
+              return `
+              <div class="shop-item ${owned ? "owned" : ""}">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">${
+                  item.icon
+                }</div>
+                <h3>${item.name}</h3>
+                <div class="shop-price">${item.price} Points</div>
+                <button 
+                  class="btn ${owned ? "btn-outline" : "btn-primary"}" 
+                  onclick="app.buyItem('${item.id}', ${item.price})"
+                  ${owned ? "disabled" : ""}
+                >
+                  ${owned ? "Куплено" : "Купить"}
+                </button>
+              </div>
+            `;
+            })
+            .join("");
+        },
+        buyItem(itemId, price) {
+          if ((this.data.points || 0) >= price) {
+            this.data.points -= price;
+            this.data.ownedSkins.push(itemId);
+            if (itemId.startsWith("sound")) {
+              this.data.currentSound = itemId;
+            }
+            this.saveData();
+            this.updateUI();
+            this.renderShop();
+            this.notify(`Покупка совершена!`);
+          } else {
+            alert("Недостаточно Points!");
+          }
+        },
+        games: [
+          {
+            id: "typing",
+            name: "Спидтайпинг",
+            icon: "⌨️",
+            desc: "Печатай слова и предложения. Без знаков.",
+          },
+          {
+            id: "aim",
+            name: "Аим Тренер",
+            icon: "🎯",
+            desc: "15с, 30с, 60с. Точность и скорость.",
+          },
+          {
+            id: "simon",
+            name: "Саймон",
+            icon: "🧠",
+            desc: "Запоминай цвета. 3 уровня сложности.",
+          },
+          {
+            id: "ttt",
+            name: "Крестики-Нолики",
+            icon: "⭕",
+            desc: "Умный бот. Красивый дизайн.",
+          },
+          {
+            id: "snake",
+            name: "Змейка",
+            icon: "🐍",
+            desc: "Классика. Ешь яблоки.",
+          },
+          {
+            id: "memory",
+            name: "Память",
+            icon: "🧩",
+            desc: "Найди пары карточек.",
+          },
+          {
+            id: "cps",
+            name: "CPS Тест",
+            icon: "⚡",
+            desc: "Тест скорости клика.",
+          },
+          {
+            id: "reaction",
+            name: "Реакция",
+            icon: "⏱️",
+            desc: "Поймай зеленый свет.",
+          },
+          {
+            id: "bomb",
+            name: "Бомбочка",
+            icon: "💣",
+            desc: "Найди безопасные ячейки. Ставки за Points.",
+          },
+          {
+            id: "coin",
+            name: "Орёл или Решка",
+            icon: "🪙",
+            desc: "Угадай сторону. Ставки за Points.",
+          },
+          {
+            id: "flappy",
+            name: "Flappy Bird",
+            icon: "🐦",
+            desc: "Пролети как можно дальше!",
+          },
+        ],
+        renderLobby() {
+          const grid = document.getElementById("games-grid");
+          grid.innerHTML = this.games
+            .map(
+              (g) => `
+                    <div class="game-card" onclick="app.loadGame('${g.id}')">
+                        <div class="card-banner">${g.icon}</div>
+                        <div class="card-info">
+                            <div class="card-title">${g.name}</div>
+                            <div class="card-desc">${g.desc}</div>
+                            <div class="card-best">Рекорд: ${
+                              this.data.highscores[g.id] || 0
+                            }</div>
+                        </div>
+                    </div>
+                `
+            )
+            .join("");
+        },
+        loadGame(id) {
+          document
+            .querySelectorAll(".view-section")
+            .forEach((e) => e.classList.remove("active"));
+          document.getElementById("lobby").classList.remove("active");
+          document.getElementById("game-" + id).classList.add("active");
+          document.getElementById("lobby-btn").style.display = "block";
+
+          const map = {
+            snake: snakeGame,
+            simon: simonGame,
+            memory: memoryGame,
+            cps: cpsGame,
+            typing: typingGame,
+            aim: aimGame,
+            ttt: tttGame,
+            reaction: reactionGame,
+            bomb: bombGame,
+            coin: coinGame,
+            flappy: flappyGame,
+          };
+          map[id]?.init?.();
+        },
+        showLobby() {
+          document
+            .querySelectorAll(".view-section")
+            .forEach((e) => e.classList.remove("active"));
+          document.getElementById("lobby").classList.add("active");
+          document.getElementById("lobby-btn").style.display = "none";
+          snakeGame.stop();
+          aimGame.stop();
+          typingGame.stop();
+          this.renderLobby();
+        },
+      };
+
+      /* --- BOMB GAME --- */
+      const bombGame = {
+        size: 3,
+        bombPosition: -1,
+        openedCells: [],
+        bet: 10,
+        multiplier: 1.2,
+        active: false,
+        init() {
+          this.renderGrid();
+          this.updateBetDisplay();
+        },
+        setSize(size, btn) {
+          this.size = size;
+          btn.parentElement
+            .querySelectorAll(".btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          this.renderGrid();
+          this.updateBetDisplay();
+        },
+        calculateMultiplier() {
+          // Рисковая система: чем больше ячеек открыто, тем выше кэф
+          // Чем меньше ячеек осталось, тем больше риск, тем выше кэф
+          const totalCells = this.size * this.size;
+          const openedCells = this.openedCells.length;
+          const remainingCells = totalCells - openedCells - 1; // -1 потому что одна бомба
+          const riskRatio = openedCells / remainingCells; // Риск растет
+          
+          // Базовый множитель зависит от размера поля
+          const baseMultiplier = 1.1 + (this.size - 3) * 0.15; // 3x3=1.1, 5x5=1.4, 7x7=1.7, 9x9=2.0
+          
+          // Динамический кэф растет с риском
+          this.multiplier = baseMultiplier * (1 + riskRatio * 0.5);
+          return this.multiplier;
+        },
+        changeBet(amount) {
+          const newBet = this.bet + amount;
+          if (newBet >= 1 && newBet <= app.data.hp) {
+            this.bet = newBet;
+            this.updateBetDisplay();
+          }
+        },
+        updateBetDisplay() {
+          document.getElementById("bomb-bet").innerText = this.bet;
+          const currentMulti = this.active ? this.calculateMultiplier() : 1.1;
+          document.getElementById("bomb-multiplier").innerText = currentMulti.toFixed(2) + "x";
+          document.getElementById("bomb-win-amount").innerText = Math.floor(
+            this.bet * currentMulti
+          ) + " HP";
+        },
+        renderGrid() {
+          const grid = document.getElementById("bomb-grid");
+          grid.style.gridTemplateColumns = `repeat(${this.size}, 1fr)`;
+          grid.innerHTML = "";
+
+          for (let i = 0; i < this.size * this.size; i++) {
+            const cell = document.createElement("div");
+            cell.className = "bomb-cell";
+            cell.innerText = "?";
+            cell.onclick = () => this.openCell(i);
+            grid.appendChild(cell);
+          }
+        },
+        start() {
+          if (this.active) return;
+          if ((app.data.points || 0) < this.bet) {
+            document.getElementById("bomb-status").innerText =
+              "Недостаточно Points!";
+            return;
+          }
+
+          app.losePoints(this.bet);
+          this.active = true;
+          this.openedCells = [];
+          this.multiplier = 1.1;
+          this.bombPosition = Math.floor(
+            Math.random() * (this.size * this.size)
+          );
+          document.getElementById("bomb-status").innerText =
+            "Найдите безопасные ячейки! Можно забрать в любой момент.";
+          document.getElementById("bomb-start-btn").style.display = "none";
+          document.getElementById("bomb-cashout-btn").style.display = "inline-block";
+          this.renderGrid();
+          this.updateBetDisplay();
+        },
+        openCell(index) {
+          if (!this.active || this.openedCells.includes(index)) return;
+
+          this.openedCells.push(index);
+          const cell = document.getElementById("bomb-grid").children[index];
+
+          if (index === this.bombPosition) {
+            cell.className = "bomb-cell bomb";
+            cell.innerText = "💣";
+            this.active = false;
+            if (betHistory) betHistory.add("💣 Бомбочка", this.bet, false, -this.bet);
+            document.getElementById("bomb-cashout-btn").style.display = "none";
+            document.getElementById("bomb-start-btn").style.display = "inline-block";
+            audio.explosion();
+            document.getElementById("bomb-status").innerText =
+              "Бомба! Вы проиграли.";
+          } else {
+            cell.className = "bomb-cell safe";
+            cell.innerText = "✓";
+            
+            // Обновляем множитель после каждого открытия
+            this.updateBetDisplay();
+
+            // Check if all safe cells are opened
+            if (this.openedCells.length === this.size * this.size - 1) {
+              this.win();
+            }
+          }
+        },
+        cashout() {
+          if (!this.active || this.openedCells.length === 0) return;
+          const finalMulti = this.calculateMultiplier();
+          const winAmount = Math.floor(this.bet * finalMulti);
+          const profit = winAmount - this.bet;
+          app.gainPoints(winAmount);
+          if (betHistory) betHistory.add("💣 Бомбочка", this.bet, true, profit);
+          if (app.data.stats) {
+            app.data.stats.bombWins = (app.data.stats.bombWins || 0) + 1;
+            app.saveData();
+          }
+          audio.win();
+          this.active = false;
+          document.getElementById("bomb-cashout-btn").style.display = "none";
+          document.getElementById("bomb-start-btn").style.display = "inline-block";
+          document.getElementById("bomb-status"          ).innerText = 
+            `Забрали! Открыто ${this.openedCells.length} ячеек. +${winAmount} Points (x${finalMulti.toFixed(2)})!`;
+          app.setScore("bomb", winAmount);
+        },
+        win() {
+          this.active = false;
+          const finalMulti = this.calculateMultiplier();
+          const winAmount = Math.floor(this.bet * finalMulti);
+          const profit = winAmount - this.bet;
+          app.gainPoints(winAmount);
+          if (betHistory) betHistory.add("💣 Бомбочка", this.bet, true, profit);
+          if (app.data.stats) {
+            app.data.stats.bombWins = (app.data.stats.bombWins || 0) + 1;
+            app.saveData();
+          }
+          audio.win();
+          document.getElementById("bomb-cashout-btn").style.display = "none";
+          document.getElementById("bomb-start-btn").style.display = "inline-block";
+          document.getElementById(
+            "bomb-status"
+          ).innerText = `Победа! Все ячейки открыты! +${winAmount} Points (x${finalMulti.toFixed(2)})!`;
+          app.setScore("bomb", winAmount);
+        },
+      };
+
+
+      /* --- FLAPPY BIRD GAME --- */
+      const flappyGame = {
+        canvas: null,
+        ctx: null,
+        bird: { x: 50, y: 250, width: 30, height: 30, velocity: 0, gravity: 0.5 },
+        pipes: [],
+        score: 0,
+        gameOver: false,
+        gameStarted: false,
+        pipeWidth: 60,
+        pipeGap: 150,
+        pipeSpeed: 2,
+        init() {
+          this.canvas = document.getElementById("flappy-canvas");
+          this.ctx = this.canvas.getContext("2d");
+          this.reset();
+          this.draw();
+          
+          // Controls
+          document.addEventListener("keydown", (e) => {
+            if (e.code === "Space" && this.gameStarted) {
+              e.preventDefault();
+              this.jump();
+            }
+          });
+          
+          this.canvas.addEventListener("click", () => {
+            if (this.gameStarted) {
+              this.jump();
+            }
+          });
+        },
+        reset() {
+          this.bird = { x: 50, y: 250, width: 30, height: 30, velocity: 0, gravity: 0.5 };
+          this.pipes = [];
+          this.score = 0;
+          this.gameOver = false;
+          this.gameStarted = false;
+          document.getElementById("flappy-score").innerText = "0";
+          document.getElementById("flappy-status").innerText = "";
+        },
+        start() {
+          this.reset();
+          this.gameStarted = true;
+          document.getElementById("flappy-start-btn").style.display = "none";
+          this.gameLoop();
+        },
+        jump() {
+          if (this.gameOver) return;
+          this.bird.velocity = -8;
+          audio.play(400, "sine", 0.1, 0.1);
+        },
+        update() {
+          if (this.gameOver || !this.gameStarted) return;
+          
+          // Bird physics
+          this.bird.velocity += this.bird.gravity;
+          this.bird.y += this.bird.velocity;
+          
+          // Generate pipes
+          if (this.pipes.length === 0 || this.pipes[this.pipes.length - 1].x < this.canvas.width - 300) {
+            const pipeHeight = Math.random() * (this.canvas.height - this.pipeGap - 100) + 50;
+            this.pipes.push({
+              x: this.canvas.width,
+              topHeight: pipeHeight,
+              bottomY: pipeHeight + this.pipeGap,
+              bottomHeight: this.canvas.height - (pipeHeight + this.pipeGap),
+              passed: false
+            });
+          }
+          
+          // Move pipes
+          this.pipes.forEach(pipe => {
+            pipe.x -= this.pipeSpeed;
+            
+            // Check collision
+            if (this.bird.x < pipe.x + this.pipeWidth &&
+                this.bird.x + this.bird.width > pipe.x &&
+                (this.bird.y < pipe.topHeight || this.bird.y + this.bird.height > pipe.bottomY)) {
+              this.endGame();
+            }
+            
+            // Score
+            if (!pipe.passed && pipe.x + this.pipeWidth < this.bird.x) {
+              pipe.passed = true;
+              this.score++;
+              document.getElementById("flappy-score").innerText = this.score;
+              audio.play(600, "sine", 0.1, 0.1);
+            }
+          });
+          
+          // Remove off-screen pipes
+          this.pipes = this.pipes.filter(pipe => pipe.x + this.pipeWidth > 0);
+          
+          // Check boundaries
+          if (this.bird.y < 0 || this.bird.y + this.bird.height > this.canvas.height) {
+            this.endGame();
+          }
+        },
+        draw() {
+          // Sky gradient
+          const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+          gradient.addColorStop(0, "#4a90e2");
+          gradient.addColorStop(1, "#87ceeb");
+          this.ctx.fillStyle = gradient;
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          // Ground
+          this.ctx.fillStyle = "#8B4513";
+          this.ctx.fillRect(0, this.canvas.height - 30, this.canvas.width, 30);
+          this.ctx.fillStyle = "#228B22";
+          this.ctx.fillRect(0, this.canvas.height - 30, this.canvas.width, 5);
+          
+          // Pipes
+          this.ctx.fillStyle = "#228B22";
+          this.pipes.forEach(pipe => {
+            // Top pipe
+            this.ctx.fillRect(pipe.x, 0, this.pipeWidth, pipe.topHeight);
+            // Bottom pipe
+            this.ctx.fillRect(pipe.x, pipe.bottomY, this.pipeWidth, pipe.bottomHeight);
+            
+            // Pipe caps
+            this.ctx.fillStyle = "#32CD32";
+            this.ctx.fillRect(pipe.x - 5, pipe.topHeight - 20, this.pipeWidth + 10, 20);
+            this.ctx.fillRect(pipe.x - 5, pipe.bottomY, this.pipeWidth + 10, 20);
+            this.ctx.fillStyle = "#228B22";
+          });
+          
+          // Bird
+          this.ctx.fillStyle = "#FFD700";
+          this.ctx.beginPath();
+          this.ctx.arc(this.bird.x + this.bird.width/2, this.bird.y + this.bird.height/2, this.bird.width/2, 0, Math.PI * 2);
+          this.ctx.fill();
+          
+          // Bird eye
+          this.ctx.fillStyle = "#000";
+          this.ctx.beginPath();
+          this.ctx.arc(this.bird.x + this.bird.width/2 + 5, this.bird.y + this.bird.height/2 - 5, 3, 0, Math.PI * 2);
+          this.ctx.fill();
+          
+          // Bird beak
+          this.ctx.fillStyle = "#FF6347";
+          this.ctx.beginPath();
+          this.ctx.moveTo(this.bird.x + this.bird.width, this.bird.y + this.bird.height/2);
+          this.ctx.lineTo(this.bird.x + this.bird.width + 8, this.bird.y + this.bird.height/2 - 3);
+          this.ctx.lineTo(this.bird.x + this.bird.width + 8, this.bird.y + this.bird.height/2 + 3);
+          this.ctx.closePath();
+          this.ctx.fill();
+          
+          // Game over screen
+          if (this.gameOver) {
+            this.ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+            this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.fillStyle = "#fff";
+            this.ctx.font = "bold 30px Arial";
+            this.ctx.textAlign = "center";
+            this.ctx.fillText("Игра окончена!", this.canvas.width/2, this.canvas.height/2 - 20);
+            this.ctx.font = "20px Arial";
+            this.ctx.fillText(`Счёт: ${this.score}`, this.canvas.width/2, this.canvas.height/2 + 20);
+            document.getElementById("flappy-start-btn").style.display = "inline-block";
+            document.getElementById("flappy-status").innerText = `Игра окончена! Счёт: ${this.score}`;
+          }
+        },
+        gameLoop() {
+          this.update();
+          this.draw();
+          if (!this.gameOver) {
+            requestAnimationFrame(() => this.gameLoop());
+          }
+        },
+        endGame() {
+          this.gameOver = true;
+          audio.explosion();
+          app.setScore("flappy", this.score);
+          app.gainPoints(Math.floor(this.score * 2));
+        },
+      };
+
+      /* --- COIN FLIP GAME --- */
+      const coinGame = {
+        bet: 10,
+        chosenSide: null,
+        multiplier: 2,
+        init() {
+          this.updateBetDisplay();
+        },
+        changeBet(amount) {
+          const newBet = this.bet + amount;
+          if (newBet >= 10 && newBet <= (app.data.points || 0)) {
+            this.bet = newBet;
+            this.updateBetDisplay();
+          }
+        },
+        updateBetDisplay() {
+          document.getElementById("coin-bet").innerText = this.bet;
+          document.getElementById("coin-win-amount").innerText =
+            this.bet * this.multiplier;
+        },
+        chooseSide(side) {
+          this.chosenSide = side;
+          document.getElementById("coin-status").innerText = `Выбрано: ${
+            side === "heads" ? "Орёл" : "Решка"
+          }`;
+        },
+        flip() {
+          if (!this.chosenSide) {
+            document.getElementById("coin-status").innerText =
+              "Сначала выберите сторону!";
+            return;
+          }
+          if ((app.data.points || 0) < this.bet) {
+            document.getElementById("coin-status").innerText =
+              "Недостаточно Points!";
+            return;
+          }
+
+          app.losePoints(this.bet);
+          const coin = document.getElementById("coin");
+          coin.classList.add("flipping");
+
+          setTimeout(() => {
+            const isHeads = Math.random() > 0.5;
+            coin.classList.remove("flipping");
+
+            if (
+              (isHeads && this.chosenSide === "heads") ||
+              (!isHeads && this.chosenSide === "tails")
+            ) {
+              this.win(isHeads);
+            } else {
+              this.lose(isHeads);
+            }
+          }, 2500);
+        },
+        win(isHeads) {
+          const winAmount = this.bet * this.multiplier;
+          const profit = winAmount - this.bet;
+          app.gainPoints(winAmount);
+          if (betHistory) betHistory.add("🪙 Орел/Решка", this.bet, true, profit);
+          if (app.data.stats) {
+            app.data.stats.coinWins = (app.data.stats.coinWins || 0) + 1;
+            app.saveData();
+          }
+          audio.win();
+          document.getElementById("coin-status").innerText = `Выигрыш! Выпал ${
+            isHeads ? "Орёл" : "Решка"
+          }! +${winAmount} HP!`;
+          app.setScore("coin", winAmount);
+        },
+        lose(isHeads) {
+          if (betHistory) betHistory.add("🪙 Орел/Решка", this.bet, false, -this.bet);
+          audio.lose();
+          document.getElementById("coin-status").innerText = `Проигрыш! Выпал ${
+            isHeads ? "Орёл" : "Решка"
+          }.`;
+        },
+      };
+
+      /* --- TYPING GAME (ENHANCED) --- */
+      const typingGame = {
+        lang: "ru",
+        mode: "words",
+        active: false,
+        timer: 30,
+        interval: null,
+        score: 0,
+        currentText: [],
+        noPunct: false, // Flag for "No Punctuation"
+        dict: {
+          ru: {
+            words: [
+              "кот",
+              "дом",
+              "лес",
+              "мир",
+              "код",
+              "маг",
+              "путь",
+              "река",
+              "гора",
+              "небо",
+              "звук",
+              "свет",
+              "день",
+              "ночь",
+              "сила",
+              "душа",
+              "море",
+              "поле",
+              "снег",
+              "дождь",
+            ],
+            sentences: [
+              "Привет, как у тебя дела?",
+              "Сегодня отличная погода.",
+              "Я люблю программировать.",
+              "Солнце светит ярко.",
+              "Нужно купить молоко и хлеб.",
+              "Знание — это сила.",
+              "Век живи — век учись.",
+              "Москва не сразу строилась.",
+            ],
+          },
+          en: {
+            words: [
+              "cat",
+              "dog",
+              "sky",
+              "run",
+              "web",
+              "dev",
+              "code",
+              "java",
+              "html",
+              "blue",
+              "moon",
+              "star",
+              "fire",
+              "wind",
+              "road",
+              "city",
+              "life",
+              "game",
+              "love",
+              "hope",
+            ],
+            sentences: [
+              "Hello, how are you doing?",
+              "The quick brown fox jumps.",
+              "I love writing code.",
+              "The weather is nice today.",
+              "Practice makes perfect.",
+              "Never give up on dreams.",
+              "Time flies when having fun.",
+              "Knowledge is power.",
+            ],
+          },
+        },
+        init() {
+          this.stop();
+          this.score = 0;
+          this.timer = 30;
+          this.active = false;
+          document.getElementById("type-timer").innerText = 30;
+          document.getElementById("type-wpm").innerText = 0;
+          document.getElementById("typing-input").value = "";
+          this.generateContent();
+          document.getElementById("typing-input").focus();
+          document.getElementById("typing-input").oninput = (e) => {
+            if (!this.active && this.timer > 0) this.start();
+            this.check();
+          };
+        },
+        togglePunctuation(btn) {
+          this.noPunct = !this.noPunct;
+          btn.classList.toggle("active", this.noPunct);
+          btn.innerText = this.noPunct ? "Без знаков (ВКЛ)" : "Без знаков";
+          this.init();
+        },
+        setLang(l, btn) {
+          this.lang = l;
+          btn.parentElement
+            .querySelectorAll(".btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          this.init();
+        },
+        setMode(m, btn) {
+          this.mode = m;
+          btn.parentElement
+            .querySelectorAll(".btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          this.init();
+        },
+        generateContent() {
+          const pool = this.dict[this.lang][this.mode];
+          this.currentText = [];
+          for (let i = 0; i < 30; i++) {
+            let txt = pool[Math.floor(Math.random() * pool.length)];
+            if (this.noPunct && this.mode === "sentences") {
+              // Remove punctuation and lowercase
+              txt = txt
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+                .toLowerCase();
+            }
+            this.currentText.push(txt);
+          }
+          this.render();
+        },
+        render() {
+          document.getElementById("type-display").innerHTML = this.currentText
+            .map(
+              (t, i) =>
+                `<span class="word ${i === 0 ? "current" : ""}">${t}</span>`
+            )
+            .join("");
+        },
+        start() {
+          this.active = true;
+          this.interval = setInterval(() => {
+            this.timer--;
+            document.getElementById("type-timer").innerText = this.timer;
+            if (this.timer <= 0) this.end();
+          }, 1000);
+        },
+        stop() {
+          clearInterval(this.interval);
+          this.active = false;
+        },
+        check() {
+          const input = document.getElementById("typing-input");
+          const val = input.value.trim();
+          const currentEl = document.getElementById("type-display").children[0];
+          if (!currentEl) return;
+          const target = currentEl.innerText;
+
+          if (input.value.endsWith(" ")) {
+            if (val === target) {
+              audio.pop();
+              this.score++;
+              this.currentText.shift();
+              // Generate new words endlessly
+              let newTxt =
+                this.dict[this.lang][this.mode][
+                  Math.floor(
+                    Math.random() * this.dict[this.lang][this.mode].length
+                  )
+                ];
+              if (this.noPunct && this.mode === "sentences")
+                newTxt = newTxt
+                  .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, "")
+                  .toLowerCase();
+              this.currentText.push(newTxt);
+
+              input.value = "";
+              this.render();
+              const wpm = Math.round(this.score * (60 / (30 - this.timer + 1)));
+              document.getElementById("type-wpm").innerText = wpm;
+            } else {
+              currentEl.classList.add("wrong");
+              input.value = "";
+            }
+          } else {
+            if (target.startsWith(val)) {
+              currentEl.className = "word current";
+              input.style.borderColor = "var(--accent)";
+            } else {
+              currentEl.className = "word current wrong";
+              input.style.borderColor = "var(--highlight)";
+            }
+          }
+        },
+        end() {
+          this.stop();
+          document.getElementById("typing-input").oninput = null;
+          app.setScore("typing", this.score);
+          alert("Время вышло! Результат: " + this.score);
+        },
+      };
+
+      /* --- AIM TRAINER (WITH RECORDS) --- */
+      const aimGame = {
+        duration: 30,
+        score: 0,
+        timeLeft: 0,
+        active: false,
+        interval: null,
+        setTime(t, btn) {
+          this.duration = t;
+          btn.parentElement
+            .querySelectorAll(".btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("aim-timer").innerText = t;
+        },
+        start() {
+          if (this.active) return;
+          this.active = true;
+          this.score = 0;
+          this.timeLeft = this.duration;
+          document.getElementById("aim-timer").innerText = this.timeLeft;
+          document.getElementById("aim-score").innerText = 0;
+          document.getElementById("aim-btn").style.display = "none";
+          
+          // Make fullscreen
+          const field = document.getElementById("aim-field");
+          const container = document.getElementById("game-aim");
+          field.style.position = "fixed";
+          field.style.top = "0";
+          field.style.left = "0";
+          field.style.width = "100vw";
+          field.style.height = "100vh";
+          field.style.zIndex = "9999";
+          field.style.borderRadius = "0";
+          container.style.position = "relative";
+          
+          this.spawn();
+          this.interval = setInterval(() => {
+            this.timeLeft--;
+            document.getElementById("aim-timer").innerText = this.timeLeft;
+            if (this.timeLeft <= 0) this.end();
+          }, 1000);
+        },
+        spawn() {
+          const f = document.getElementById("aim-field");
+          f.innerHTML = "";
+          const t = document.createElement("div");
+          t.className = "aim-target";
+          const x = Math.random() * (f.clientWidth - 50);
+          const y = Math.random() * (f.clientHeight - 50);
+          t.style.left = x + "px";
+          t.style.top = y + "px";
+          t.onmousedown = (e) => {
+            e.stopPropagation();
+            this.hit();
+          };
+          f.appendChild(t);
+        },
+        hit() {
+          audio.pop();
+          this.score++;
+          document.getElementById("aim-score").innerText = this.score;
+          this.spawn();
+        },
+        end() {
+          clearInterval(this.interval);
+          this.active = false;
+          
+          // Reset fullscreen
+          const field = document.getElementById("aim-field");
+          field.style.position = "relative";
+          field.style.top = "";
+          field.style.left = "";
+          field.style.width = "";
+          field.style.height = "";
+          field.style.zIndex = "";
+          field.style.borderRadius = "";
+          
+          document.getElementById("aim-field").innerHTML = "";
+          document.getElementById("aim-btn").style.display = "inline-block";
+          
+          const oldRecord = app.data.aimRecords[this.duration] || 0;
+          const isNewRecord = this.score > oldRecord;
+          app.setAimRecord(this.duration, this.score);
+          
+          // Награды за аим тренер
+          let hpReward = 0;
+          const required = this.duration === 15 ? 30 : this.duration === 30 ? 60 : this.duration === 60 ? 120 : 30;
+          
+          if (this.score >= required) {
+            if (this.duration === 15) {
+              hpReward = 10;
+            } else if (this.duration === 30) {
+              hpReward = 20;
+            } else if (this.duration === 60) {
+              hpReward = 40;
+            }
+            app.gainPoints(hpReward);
+            notifications.show("🎯 Отлично!", `Цель достигнута! +${hpReward} Points`, "win");
+          }
+          
+          if (isNewRecord) {
+            notifications.show("🏆 Новый рекорд!", `${this.duration}с: ${this.score}`, "achievement");
+          }
+          
+          alert(`Время вышло! Счет: ${this.score}${hpReward > 0 ? `\n+${hpReward} HP` : ''}`);
+        },
+        stop() {
+          clearInterval(this.interval);
+          this.active = false;
+        },
+      };
+
+      /* --- TIC TAC TOE (UNBEATABLE MINIMAX) --- */
+      const tttGame = {
+        board: [],
+        active: true,
+        human: "X",
+        bot: "O",
+        init() {
+          this.board = Array(9).fill(null);
+          this.active = true;
+          document.getElementById("ttt-status").innerText = "Твой ход";
+          this.render();
+        },
+        render() {
+          const g = document.getElementById("ttt-grid");
+          g.innerHTML = this.board
+            .map(
+              (c, i) => `
+                    <div class="ttt-cell" onclick="tttGame.click(${i})">
+                        ${
+                          c === "X"
+                            ? '<svg class="ttt-icon icon-x" viewBox="0 0 100 100"><line x1="20" y1="20" x2="80" y2="80" /><line x1="80" y1="20" x2="20" y2="80" /></svg>'
+                            : c === "O"
+                            ? '<svg class="ttt-icon icon-o" viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" /></svg>'
+                            : ""
+                        }
+                    </div>
+                `
+            )
+            .join("");
+        },
+        click(i) {
+          if (!this.active || this.board[i]) return;
+          this.board[i] = this.human;
+          audio.pop();
+          this.render();
+          if (this.check()) return;
+
+          this.active = false;
+          document.getElementById("ttt-status").innerText = "Бот думает...";
+          setTimeout(() => this.botMove(), 500);
+        },
+        botMove() {
+          const bestMove = this.minimax(this.board, this.bot).index;
+          if (bestMove !== undefined) {
+            this.board[bestMove] = this.bot;
+            audio.click();
+            this.render();
+            if (!this.check()) {
+              this.active = true;
+              document.getElementById("ttt-status").innerText = "Твой ход";
+            }
+          }
+        },
+        minimax(newBoard, player) {
+          const avail = newBoard
+            .map((v, i) => (v ? null : i))
+            .filter((v) => v !== null);
+          if (this.checkWin(newBoard, this.human)) return { score: -10 };
+          if (this.checkWin(newBoard, this.bot)) return { score: 10 };
+          if (avail.length === 0) return { score: 0 };
+
+          const moves = [];
+          for (let i = 0; i < avail.length; i++) {
+            const move = {};
+            move.index = avail[i];
+            newBoard[avail[i]] = player;
+
+            if (player === this.bot) {
+              const result = this.minimax(newBoard, this.human);
+              move.score = result.score;
+            } else {
+              const result = this.minimax(newBoard, this.bot);
+              move.score = result.score;
+            }
+            newBoard[avail[i]] = null;
+            moves.push(move);
+          }
+
+          let bestMove;
+          if (player === this.bot) {
+            let bestScore = -10000;
+            for (let i = 0; i < moves.length; i++) {
+              if (moves[i].score > bestScore) {
+                bestScore = moves[i].score;
+                bestMove = i;
+              }
+            }
+          } else {
+            let bestScore = 10000;
+            for (let i = 0; i < moves.length; i++) {
+              if (moves[i].score < bestScore) {
+                bestScore = moves[i].score;
+                bestMove = i;
+              }
+            }
+          }
+          return moves[bestMove];
+        },
+        checkWin(board, player) {
+          const wins = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6],
+          ];
+          return wins.some(
+            (comb) =>
+              board[comb[0]] === player &&
+              board[comb[1]] === player &&
+              board[comb[2]] === player
+          );
+        },
+        check() {
+          if (this.checkWin(this.board, this.human)) {
+            this.end("Победа!", true);
+            return true;
+          }
+          if (this.checkWin(this.board, this.bot)) {
+            this.end("Проигрыш", false);
+            return true;
+          }
+          if (!this.board.includes(null)) {
+            this.end("Ничья", false);
+            return true;
+          }
+          return false;
+        },
+        end(msg, win) {
+          this.active = false;
+          document.getElementById("ttt-status").innerText = msg;
+          if (win) {
+            audio.win();
+            app.gainPoints(50);
+          } else audio.lose();
+        },
+      };
+
+      /* --- REACTION (MANUAL START) --- */
+      const reactionGame = {
+        state: "idle",
+        timeout: null,
+        startT: 0,
+        init() {
+          // Reset to idle state
+          this.state = "idle";
+          const el = document.getElementById("react-area");
+          document.getElementById("react-msg").innerText = "Нажми Старт";
+          el.style.background = "#2d3436";
+          if (this.timeout) {
+            clearTimeout(this.timeout);
+            this.timeout = null;
+          }
+        },
+        start() {
+          if (this.state !== "idle") return;
+          
+          const el = document.getElementById("react-area");
+          document.getElementById("react-msg").innerText = "Жди...";
+          el.style.background = "#d63031";
+          this.state = "waiting";
+
+          if (this.timeout) clearTimeout(this.timeout);
+          const delay = 2000 + Math.random() * 3000;
+          this.timeout = setTimeout(() => {
+            this.state = "ready";
+            el.style.background = "#00b894";
+            document.getElementById("react-msg").innerText = "ЖМИ!";
+            this.startT = Date.now();
+          }, delay);
+        },
+        click() {
+          if (this.state === "idle") return; // Do nothing if not started
+
+          if (this.state === "waiting") {
+            clearTimeout(this.timeout);
+            document.getElementById("react-msg").innerText = "Слишком рано!";
+            document.getElementById("react-area").style.background = "#2d3436";
+            this.state = "idle"; // Stop
+          } else if (this.state === "ready") {
+            const res = Date.now() - this.startT;
+            document.getElementById("react-msg").innerText = res + " мс";
+            document.getElementById("react-res").innerText = res;
+            this.state = "idle";
+            app.setScore("reaction", res, false);
+          }
+        },
+      };
+
+      /* --- OTHER GAMES --- */
+      const simonGame = {
+        seq: [],
+        playerSeq: [],
+        level: 0,
+        active: false,
+        speed: 600,
+        sounds: [300, 400, 500, 600],
+        setDiff(d, btn) {
+          this.speed = d === "easy" ? 1000 : d === "medium" ? 600 : 300;
+          btn.parentElement
+            .querySelectorAll(".btn")
+            .forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        },
+        start() {
+          this.seq = [];
+          this.level = 0;
+          this.active = true;
+          this.next();
+        },
+        next() {
+          this.playerSeq = [];
+          this.level++;
+          document.getElementById("simon-level").innerText = this.level;
+          document.getElementById("simon-status").innerText = "Запоминай...";
+          this.seq.push(Math.floor(Math.random() * 4));
+          this.playSeq();
+        },
+        async playSeq() {
+          for (let i of this.seq) {
+            await new Promise((r) => setTimeout(r, this.speed));
+            this.flash(i);
+          }
+          document.getElementById("simon-status").innerText = "Повторяй!";
+        },
+        flash(i) {
+          const btn = document.querySelector(`[data-color="${i}"]`);
+          btn.classList.add("active");
+          audio.beep(this.sounds[i]);
+          setTimeout(() => btn.classList.remove("active"), 200);
+        },
+        handleInput(i) {
+          if (
+            !this.active ||
+            document.getElementById("simon-status").innerText !== "Повторяй!"
+          )
+            return;
+          this.flash(i);
+          this.playerSeq.push(i);
+          if (
+            this.playerSeq[this.playerSeq.length - 1] !==
+            this.seq[this.playerSeq.length - 1]
+          ) {
+            this.active = false;
+            audio.lose();
+            document.getElementById("simon-status").innerText = "Ошибка!";
+            app.setScore("simon", this.level - 1);
+            return;
+          }
+          if (this.playerSeq.length === this.seq.length)
+            setTimeout(() => this.next(), 1000);
+        },
+      };
+
+      const snakeGame = {
+        canvas: document.getElementById("snake-canvas"),
+        ctx: document.getElementById("snake-canvas").getContext("2d"),
+        active: false,
+        grid: 20,
+        snake: [],
+        food: {},
+        dx: 0,
+        dy: 0,
+        score: 0,
+        interval: null,
+        start() {
+          if (this.active) return;
+          this.active = true;
+          this.score = 0;
+          this.snake = [
+            { x: 160, y: 160 },
+            { x: 140, y: 160 },
+          ];
+          this.dx = 20;
+          this.dy = 0;
+          this.spawn();
+          if (this.interval) clearInterval(this.interval);
+          this.interval = setInterval(() => this.loop(), 100);
+          document.getElementById("snake-score").innerText = 0;
+        },
+        stop() {
+          this.active = false;
+          clearInterval(this.interval);
+        },
+        spawn() {
+          this.food = {
+            x: Math.floor(Math.random() * 20) * 20,
+            y: Math.floor(Math.random() * 20) * 20,
+          };
+        },
+        loop() {
+          const h = {
+            x: this.snake[0].x + this.dx,
+            y: this.snake[0].y + this.dy,
+          };
+          if (
+            h.x < 0 ||
+            h.x >= 400 ||
+            h.y < 0 ||
+            h.y >= 400 ||
+            this.snake.some((s) => s.x === h.x && s.y === h.y)
+          )
+            return this.over();
+          this.snake.unshift(h);
+          if (h.x === this.food.x && h.y === this.food.y) {
+            this.score += 10;
+            document.getElementById("snake-score").innerText = this.score;
+            audio.pop();
+            this.spawn();
+          } else this.snake.pop();
+          this.ctx.fillStyle = "#111";
+          this.ctx.fillRect(0, 0, 400, 400);
+          this.ctx.fillStyle = "#ff7675";
+          this.ctx.fillRect(this.food.x, this.food.y, 18, 18);
+          this.ctx.fillStyle = "#6c5ce7";
+          this.snake.forEach((s) => this.ctx.fillRect(s.x, s.y, 18, 18));
+        },
+        over() {
+          this.stop();
+          audio.lose();
+          alert("Game Over! " + this.score);
+          app.setScore("snake", this.score);
+        },
+      };
+      document.addEventListener("keydown", (e) => {
+        if (!snakeGame.active) return;
+        const k = e.key;
+        if ((k === "ArrowUp" || k === "w") && snakeGame.dy === 0) {
+          snakeGame.dx = 0;
+          snakeGame.dy = -20;
+        }
+        if ((k === "ArrowDown" || k === "s") && snakeGame.dy === 0) {
+          snakeGame.dx = 0;
+          snakeGame.dy = 20;
+        }
+        if ((k === "ArrowLeft" || k === "a") && snakeGame.dx === 0) {
+          snakeGame.dx = -20;
+          snakeGame.dy = 0;
+        }
+        if ((k === "ArrowRight" || k === "d") && snakeGame.dx === 0) {
+          snakeGame.dx = 20;
+          snakeGame.dy = 0;
+        }
+      });
+
+      const memoryGame = {
+        init() {
+          const g = document.getElementById("mem-grid");
+          g.innerHTML = "";
+          const em = ["🚀", "🍕", "🐱", "🌵", "🎸", "💎", "🎈", "🍦"];
+          const c = [...em, ...em].sort(() => 0.5 - Math.random());
+          let f = [],
+            m = 0,
+            mat = 0,
+            l = false;
+          document.getElementById("mem-moves").innerText = 0;
+          c.forEach((v) => {
+            const d = document.createElement("div");
+            d.className = "mem-card";
+            d.innerHTML = `<div class="mem-content" style="background:#6c5ce7"></div><div class="mem-content" style="background:white;color:black;transform:rotateY(180deg)">${v}</div>`;
+            d.onclick = () => {
+              if (
+                l ||
+                d.classList.contains("flipped") ||
+                d.classList.contains("matched")
+              )
+                return;
+              audio.click();
+              d.classList.add("flipped");
+              f.push({ el: d, val: v });
+              if (f.length === 2) {
+                m++;
+                document.getElementById("mem-moves").innerText = m;
+                l = true;
+                if (f[0].val === f[1].val) {
+                  audio.pop();
+                  f[0].el.classList.add("matched");
+                  f[1].el.classList.add("matched");
+                  mat++;
+                  f = [];
+                  l = false;
+                  if (mat === 8) app.setScore("memory", m, false);
+                } else
+                  setTimeout(() => {
+                    f[0].el.classList.remove("flipped");
+                    f[1].el.classList.remove("flipped");
+                    f = [];
+                    l = false;
+                  }, 800);
+              }
+            };
+            g.appendChild(d);
+          });
+        },
+      };
+
+      const cpsGame = {
+        active: false,
+        score: 0,
+        time: 10,
+        int: null,
+        click() {
+          if (!this.active && this.time === 10) {
+            this.active = true;
+            this.int = setInterval(() => {
+              this.time -= 0.1;
+              document.getElementById("cps-timer").innerText =
+                this.time.toFixed(1);
+              if (this.time <= 0) this.end();
+            }, 100);
+          }
+          if (this.active) {
+            this.score++;
+            audio.click();
+            document.getElementById("cps-score").innerText = this.score;
+            const el = document.getElementById("cps-area");
+            el.style.transform = "scale(0.95)";
+            setTimeout(() => (el.style.transform = "scale(1)"), 50);
+          }
+        },
+        end() {
+          clearInterval(this.int);
+          this.active = false;
+          document.getElementById("cps-timer").innerText = "0.0";
+          app.setScore("cps", this.score);
+        },
+        reset() {
+          clearInterval(this.int);
+          this.active = false;
+          this.time = 10;
+          this.score = 0;
+          document.getElementById("cps-timer").innerText = "10.0";
+          document.getElementById("cps-score").innerText = "0";
+        },
+      };
+
+
+      /* --- ACHIEVEMENTS SYSTEM --- */
+      const achievements = {
+        unlocked: [],
+        list: [
+          { id: "first_win", name: "Первая победа!", icon: "🏆", desc: "Выиграй первую ставку", check: () => app.data.stats?.totalWins >= 1 },
+          { id: "rich", name: "Богач", icon: "💰", desc: "Заработай 10000 Points", check: () => (app.data.points || 0) >= 10000 },
+          { id: "lucky", name: "Везунчик", icon: "🍀", desc: "Выиграй 5 раз подряд", check: () => app.data.stats?.winStreak >= 5 },
+          { id: "bomb_master", name: "Мастер бомбочки", icon: "💣", desc: "Разминируй 10 полей", check: () => app.data.stats?.bombWins >= 10 },
+          { id: "coin_flipper", name: "Флиппер", icon: "🪙", desc: "Выиграй 20 орлов/решек", check: () => app.data.stats?.coinWins >= 20 },
+          { id: "big_win", name: "Крупный выигрыш", icon: "💎", desc: "Выиграй 5000+ Points за раз", check: () => app.data.stats?.biggestWin >= 5000 },
+        ],
+        init() {
+          if (!app.data.achievements) app.data.achievements = [];
+          if (!app.data.stats) app.data.stats = { totalWins: 0, winStreak: 0, bombWins: 0, ladderMax: 0, coinWins: 0, biggestWin: 0 };
+          this.unlocked = app.data.achievements;
+          this.checkAll();
+        },
+        checkAll() {
+          this.list.forEach(ach => {
+            if (!this.unlocked.includes(ach.id) && ach.check()) {
+              this.unlock(ach);
+            }
+          });
+        },
+        unlock(ach) {
+          if (this.unlocked.includes(ach.id)) return;
+          this.unlocked.push(ach.id);
+          app.data.achievements = this.unlocked;
+          app.saveData();
+          notifications.show(`${ach.icon} ${ach.name}`, ach.desc, "achievement");
+          audio.playSFX("win");
+        },
+      };
+
+      /* --- NOTIFICATIONS SYSTEM --- */
+      const notifications = {
+        queue: [],
+        show(title, message, type = "info") {
+          const notif = document.createElement("div");
+          notif.className = `notification ${type}`;
+          notif.innerHTML = `
+            <div class="notif-icon">${type === "achievement" ? "🏆" : type === "win" ? "✨" : "ℹ️"}</div>
+            <div class="notif-content">
+              <div class="notif-title">${title}</div>
+              <div class="notif-message">${message}</div>
+            </div>
+          `;
+          document.body.appendChild(notif);
+          
+          setTimeout(() => notif.classList.add("show"), 10);
+          setTimeout(() => {
+            notif.classList.remove("show");
+            setTimeout(() => notif.remove(), 300);
+          }, 3000);
+        },
+      };
+
+      /* --- BET HISTORY --- */
+      const betHistory = {
+        history: [],
+        maxItems: 15,
+        add(game, bet, win, profit) {
+          const time = new Date();
+          const timeStr = `${time.getHours().toString().padStart(2, '0')}:${time.getMinutes().toString().padStart(2, '0')}`;
+          this.history.unshift({ game, bet, win, profit, time: timeStr });
+          if (this.history.length > this.maxItems) this.history.pop();
+          app.data.betHistory = this.history;
+          app.saveData();
+          this.render();
+        },
+        render() {
+          const el = document.getElementById("bet-history-list");
+          if (!el) return;
+          
+          if (!this.history.length) {
+            el.innerHTML = "<div style='text-align:center;opacity:0.5;padding:20px;'>История ставок пуста</div>";
+            return;
+          }
+          
+          el.innerHTML = this.history.map(h => `
+            <div class="history-item ${h.win ? "win" : "lose"}">
+              <div class="history-left">
+                <div class="history-game">${h.game}</div>
+                <div class="history-time">${h.time}</div>
+              </div>
+              <div class="history-right">
+                <div class="history-bet">Ставка: ${h.bet} Points</div>
+                <div class="history-result ${h.win ? "win-text" : "lose-text"}">
+                  ${h.win ? `+${h.profit} Points` : `-${h.bet} Points`}
+                </div>
+              </div>
+            </div>
+          `).join("");
+        },
+        init() {
+          if (app.data.betHistory) this.history = app.data.betHistory;
+          this.render();
+        },
+      };
+
+      /* --- COMBO SYSTEM --- */
+      const combo = {
+        count: 0,
+        maxCombo: 0,
+        multiplier: 1.0,
+        reset() {
+          this.count = 0;
+          this.updateUI();
+        },
+        add() {
+          this.count++;
+          if (this.count > this.maxCombo) this.maxCombo = this.count;
+          this.multiplier = 1 + (this.count * 0.05);
+          this.updateUI();
+          if (this.count >= 3) {
+            notifications.show(`🔥 COMBO x${this.multiplier.toFixed(2)}!`, `Выиграй ${this.count} раз подряд!`, "win");
+          }
+        },
+        updateUI() {
+          const el = document.getElementById("combo-display");
+          if (!el) return;
+          if (this.count > 0) {
+            el.style.display = "block";
+            el.innerHTML = `🔥 Стрик: ${this.count} (x${this.multiplier.toFixed(2)})`;
+          } else {
+            el.style.display = "none";
+          }
+        },
+      };
+
+      /* --- ANIMATED BACKGROUND --- */
+      const animatedBg = {
+        canvas: null,
+        ctx: null,
+        nodes: [],
+        init() {
+          this.canvas = document.createElement("canvas");
+          this.canvas.id = "animated-bg";
+          this.canvas.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;opacity:0.6;pointer-events:none;";
+          document.body.insertBefore(this.canvas, document.body.firstChild);
+          this.ctx = this.canvas.getContext("2d");
+          this.resize();
+          window.addEventListener("resize", () => this.resize());
+          for (let i = 0; i < 50; i++) this.nodes.push(this.createNode());
+          this.animate();
+        },
+        createNode() {
+          // Purple-blue color palette matching the image
+          const colors = [
+            [138, 43, 226],   // BlueViolet
+            [147, 112, 219],  // MediumSlateBlue
+            [123, 104, 238],  // MediumSlateBlue variant
+            [106, 90, 205],   // SlateBlue
+            [72, 61, 139],    // DarkSlateBlue
+            [186, 85, 211],   // MediumOrchid
+            [153, 50, 204],   // DarkOrchid
+          ];
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          return {
+            x: Math.random() * this.canvas.width,
+            y: Math.random() * this.canvas.height,
+            vx: (Math.random() - 0.5) * 0.3,
+            vy: (Math.random() - 0.5) * 0.3,
+            size: Math.random() * 4 + 2,
+            color: color,
+            glowSize: Math.random() * 15 + 8,
+            pulse: Math.random() * Math.PI * 2,
+          };
+        },
+        resize() {
+          this.canvas.width = window.innerWidth;
+          this.canvas.height = window.innerHeight;
+          // Recreate nodes if needed
+          if (this.nodes.length === 0) {
+            for (let i = 0; i < 50; i++) this.nodes.push(this.createNode());
+          }
+        },
+        animate() {
+          this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          // Dark background
+          this.ctx.fillStyle = "rgba(18, 18, 18, 0.95)";
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          // Update and draw connections first (so nodes appear on top)
+          for (let i = 0; i < this.nodes.length; i++) {
+            for (let j = i + 1; j < this.nodes.length; j++) {
+              const dx = this.nodes[i].x - this.nodes[j].x;
+              const dy = this.nodes[i].y - this.nodes[j].y;
+              const dist = Math.sqrt(dx * dx + dy * dy);
+              const maxDist = 200;
+              if (dist < maxDist) {
+                const opacity = (1 - dist / maxDist) * 0.4;
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.nodes[i].x, this.nodes[i].y);
+                this.ctx.lineTo(this.nodes[j].x, this.nodes[j].y);
+                this.ctx.strokeStyle = `rgba(${this.nodes[i].color[0]}, ${this.nodes[i].color[1]}, ${this.nodes[i].color[2]}, ${opacity})`;
+                this.ctx.lineWidth = 1;
+                this.ctx.stroke();
+              }
+            }
+          }
+          
+          // Update and draw nodes
+          this.nodes.forEach(node => {
+            // Update position
+            node.x += node.vx;
+            node.y += node.vy;
+            
+            // Bounce off edges
+            if (node.x < 0 || node.x > this.canvas.width) node.vx *= -1;
+            if (node.y < 0 || node.y > this.canvas.height) node.vy *= -1;
+            
+            // Keep within bounds
+            node.x = Math.max(0, Math.min(this.canvas.width, node.x));
+            node.y = Math.max(0, Math.min(this.canvas.height, node.y));
+            
+            // Pulse animation
+            node.pulse += 0.02;
+            const pulseSize = node.glowSize + Math.sin(node.pulse) * 3;
+            
+            // Draw glow
+            const glowGradient = this.ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, pulseSize);
+            glowGradient.addColorStop(0, `rgba(${node.color[0]}, ${node.color[1]}, ${node.color[2]}, 0.8)`);
+            glowGradient.addColorStop(0.5, `rgba(${node.color[0]}, ${node.color[1]}, ${node.color[2]}, 0.4)`);
+            glowGradient.addColorStop(1, `rgba(${node.color[0]}, ${node.color[1]}, ${node.color[2]}, 0)`);
+            this.ctx.fillStyle = glowGradient;
+            this.ctx.beginPath();
+            this.ctx.arc(node.x, node.y, pulseSize, 0, Math.PI * 2);
+            this.ctx.fill();
+            
+            // Draw node core
+            this.ctx.beginPath();
+            this.ctx.arc(node.x, node.y, node.size, 0, Math.PI * 2);
+            this.ctx.fillStyle = `rgba(${node.color[0]}, ${node.color[1]}, ${node.color[2]}, 1)`;
+            this.ctx.fill();
+          });
+          
+          requestAnimationFrame(() => this.animate());
+        },
+      };
+
+
+      // Enhanced app with stats tracking
+      const originalGainPoints = app.gainPoints;
+      app.gainPoints = function(amount) {
+        originalGainPoints.call(this, amount);
+        if (!this.data.stats) this.data.stats = { totalWins: 0, winStreak: 0, bombWins: 0, ladderMax: 0, coinWins: 0, biggestWin: 0 };
+        
+        if (amount > 0) {
+          if (amount > this.data.stats.biggestWin) this.data.stats.biggestWin = amount;
+          combo.add();
+          if (this.data.stats.winStreak !== undefined) this.data.stats.winStreak++;
+          this.data.stats.totalWins++;
+          achievements.checkAll();
+          
+          // Big win notification
+          if (amount >= 5000) {
+            notifications.show("💎 КРУПНЫЙ ВЫИГРЫШ!", `+${amount} Points`, "win");
+          }
+        } else {
+          combo.reset();
+          if (this.data.stats.winStreak !== undefined) this.data.stats.winStreak = 0;
+        }
+        this.saveData();
+      };
+
+      animatedBg.init();
+      achievements.init();
+      betHistory.init();
+      combo.updateUI();
+      app.init();
+    </script>
+  </body>
+</html>
